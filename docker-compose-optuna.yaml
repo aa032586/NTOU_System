@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  mysql-optuna:
+    image: mysql:8.3
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: optuna_root_2024
+      MYSQL_USER: optuna
+      MYSQL_PASSWORD: optuna_pass_2024
+      MYSQL_DATABASE: optuna_db
+    volumes:
+      - ./volume/mysql_optuna_data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d
+    command: 
+      - --default-authentication-plugin=mysql_native_password
+      - --max_connections=200
+      - --innodb_buffer_pool_size=1G
+      - --innodb_log_file_size=256M
+      - --innodb_flush_log_at_trx_commit=2
+      - --innodb_flush_method=O_DIRECT
+    ports:
+      - "3307:3306"  # Using 3307 to avoid conflict with existing MySQL
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  optuna_network:
+    driver: bridge
